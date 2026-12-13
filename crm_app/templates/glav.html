@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Главная</h1>
+
+<div class="kpis">
+    <div class="kpi">
+        <div class="l">новых заявок</div>
+        <div class="v">{{ nz }}</div>
+    </div>
+
+    <div class="kpi">
+        <div class="l">сделок в работе</div>
+        <div class="v">{{ rs }}</div>
+    </div>
+
+    <div class="kpi">
+        <div class="l">проектов в работе</div>
+        <div class="v">{{ pr }}</div>
+    </div>
+
+    <div class="kpi">
+        <div class="l">проектов с отклонением</div>
+        <div class="v">{{ ot }}</div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="card">
+        <h2>Последние заявки</h2>
+
+        <table>
+            {% for z in zay %}
+                <tr>
+                    <td>
+                        <a href="{% url 'zkart' z.pk %}">{{ z.client }}</a>
+                        <br>
+                        <span class="muted">{{ z.ist }}, {{ z.date|date:"d.m.Y" }}</span>
+                    </td>
+                    <td class="num">
+                        <span class="badge b-{{ z.status }}">{{ z.get_status_display }}</span>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td class="muted">Заявок нет</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <p style="margin:10px 0 0">
+            <a href="{% url 'zlist' %}">Все заявки</a>
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Сделки в работе</h2>
+
+        <table>
+            {% for s in sdel %}
+                <tr>
+                    <td>
+                        <a href="{% url 'skart' s.pk %}">{{ s.client }}</a>
+                        <br>
+                        <span class="muted">{{ s.ist }}</span>
+                    </td>
+                    <td class="num">{{ s.get_step_display }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td class="muted">Сделок нет</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <p style="margin:10px 0 0">
+            <a href="{% url 'slist' %}">Все сделки</a>
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Проекты с отклонением</h2>
+
+        <table>
+            {% for p in bad_projects %}
+                <tr>
+                    <td>
+                        <a href="{% url 'pkart' p.pk %}">{{ p.name }}</a>
+                        <br>
+                        <span class="muted">до {{ p.end_date|date:"d.m.Y" }}</span>
+                    </td>
+                    <td class="num">
+                        <span class="badge bad">
+                            {% if p.opozd %}срок{% else %}бюджет{% endif %}
+                        </span>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td class="muted">Отклонений нет</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <p style="margin:10px 0 0">
+            <a href="{% url 'plist' %}">Все проекты</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Источники{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>Источники обращения</h1>
+
+    {% if D %}
+        <a class="btn primary" href="{% url 'inov' %}">Новый источник</a>
+    {% endif %}
+</div>
+
+<div class="table-wrap">
+    <table>
+        <tr>
+            <th>Название</th>
+            <th>Описание</th>
+            <th>Корректный</th>
+            <th class="num">Заявок</th>
+            <th></th>
+        </tr>
+
+        {% for i in items %}
+            <tr>
+                <td>{{ i.name }}</td>
+                <td class="muted">{{ i.opis }}</td>
+                <td>
+                    {% if i.norm %}да{% else %}нет{% endif %}
+                </td>
+                <td class="num">{{ i.zayavki.count }}</td>
+                <td class="num">
+                    {% if D %}
+                        <a href="{% url 'iizm' i.pk %}">изменить</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

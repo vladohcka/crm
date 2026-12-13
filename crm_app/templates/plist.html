@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Проекты{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>Проекты</h1>
+
+    {% if rab %}
+        <a class="btn primary" href="{% url 'pnov' %}">Новый проект</a>
+    {% endif %}
+</div>
+
+<form class="filters card" method="get">
+    <input type="text" name="q" placeholder="Название" value="{{ filters.q }}">
+
+    <select name="status">
+        <option value="">Все статусы</option>
+
+        {% for k, n in statuses %}
+            <option value="{{ k }}" {% if filters.status == k %}selected{% endif %}>
+                {{ n }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button class="btn" type="submit">Найти</button>
+</form>
+
+<div class="table-wrap">
+    <table>
+        <tr>
+            <th>Проект</th>
+            <th>Клиент</th>
+            <th>Сроки</th>
+            <th class="num">Бюджет / расходы</th>
+            <th>Прогресс</th>
+            <th>Статус</th>
+        </tr>
+
+        {% for p in items %}
+            <tr>
+                <td>
+                    <a href="{% url 'pkart' p.pk %}">{{ p.name }}</a>
+                </td>
+                <td>{{ p.client }}</td>
+                <td>{{ p.start_date|date:"d.m.Y" }} - {{ p.end_date|date:"d.m.Y" }}</td>
+                <td class="num">{{ p.bud|floatformat:"0g" }} / {{ p.rash|floatformat:"0g" }}</td>
+                <td>
+                    <div class="progress">
+                        <i style="width:{{ p.progr }}%"></i>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge b-{{ p.status }}">{{ p.get_status_display }}</span>{% if p.otkl %}
+                        <span class="badge bad">откл</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6" class="empty">Проектов нет</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

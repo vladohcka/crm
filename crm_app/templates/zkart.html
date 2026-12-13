@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Заявка №{{ z.pk }}{% endblock %}
+{% block content %}
+<h1>
+    Заявка №{{ z.pk }}
+    <span class="badge b-{{ z.status }}">{{ z.get_status_display }}</span>
+</h1>
+
+<div class="card">
+    <dl class="kv">
+        <dt>Клиент</dt>
+        <dd>
+            <a href="{% url 'kkart' z.client.pk %}">{{ z.client }}</a>
+        </dd>
+
+        <dt>Источник</dt>
+        <dd>{{ z.ist }}</dd>
+
+        <dt>Телефон</dt>
+        <dd>{{ z.phone|default:"-" }}</dd>
+
+        <dt>Мессенджер</dt>
+        <dd>{{ z.mess|default:"-" }}</dd>
+
+        <dt>Описание</dt>
+        <dd>{{ z.opis|default:"-" }}</dd>
+
+        <dt>Менеджер</dt>
+        <dd>{{ z.manager.get_full_name|default:z.manager.username }}</dd>
+
+        <dt>Поступила</dt>
+        <dd>{{ z.date|date:"d.m.Y H:i" }}</dd>
+
+        <dt>Сделка</dt>
+        <dd>
+            {% if z.sdelka %}
+                <a href="{% url 'skart' z.sdelka.pk %}">Сделка №{{ z.sdelka.pk }}</a>
+            {% else %}
+                повторное обращение, у клиента уже есть открытая сделка
+            {% endif %}
+        </dd>
+    </dl>
+</div>
+{% endblock %}

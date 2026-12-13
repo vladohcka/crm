@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Сделка №{{ s.pk }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>
+        Сделка №{{ s.pk }}, {{ s.client }}
+        <span class="badge b-{{ s.status }}">{{ s.get_status_display }}</span>
+    </h1>
+
+    {% if rab and s.status == 'rab' %}
+        <a class="btn" href="{% url 'sizm' s.pk %}">Данные сделки</a>
+    {% endif %}
+</div>
+
+<div class="stages">
+    {% for code, name, done in bar %}
+        <span class="{% if done %}done{% endif %}{% if code == s.step %} cur{% endif %}">{{ name }}</span>
+    {% endfor %}
+</div>
+
+{% if rab and s.status == 'rab' %}
+    <div class="card">
+        {% if next_step %}
+            <form method="post" action="{% url 'sdal' s.pk %}" style="display:inline">
+                {% csrf_token %}
+                <button class="btn primary" type="submit">Перевести на этап «{{ next_step }}»</button>
+            </form>
+
+            {% if net %}
+                <span class="badge warn">нужно заполнить: {{ net|join:", " }}</span>
+            {% endif %}
+        {% endif %}
+
+        <form method="post" action="{% url 'sotk' s.pk %}" style="display:inline-block;margin-left:12px">
+            {% csrf_token %}
+            <input type="text" name="prich" placeholder="Причина отказа" required>
+            <button class="btn danger" type="submit">отказ</button>
+        </form>
+    </div>
+{% endif %}
+
+{% if s.status == 'vyig' %}
+    <div class="card">
+        Договор № {{ s.ndog }} от {{ s.ddog|date:"d.m.Y" }}.
+        {% if project %}
+            Проект: <a href="{% url 'pkart' project.pk %}">{{ project.name }}</a>
+        {% elif rab %}
+            <a class="btn primary" href="{% url 'pnov' %}?sdel={{ s.pk }}">Создать проект по договору</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% if s.status == 'otk' %}
+    <div class="card">
+        <b>Причина отказа:</b> {{ s.prich }}
+    </div>
+{% endif %}
+
+<div class="row">
+    <div class="card">
+        <h2>Сведения</h2>
+
+        <dl class="kv">
+            <dt>Клиент</dt>
+            <dd>
+                <a href="{% url 'kkart' s.client.pk %}">{{ s.client }}</a>
+            </dd>
+
+            <dt>Источник</dt>
+            <dd>{{ s.ist }}</dd>
+
+            <dt>Менеджер</dt>
+            <dd>{{ s.manager.get_full_name|default:s.manager.username }}</dd>
+
+            <dt>Тип услуги</dt><dd>{{ s.service|default:"-" }}</dd>
+
+            <dt>Итоги консультации</dt>
+            <dd>{{ s.itogi|default:"-" }}</dd>
+
+            <dt>Дата расчёта</dt>
+            <dd>{{ s.dras|date:"d.m.Y"|default:"-" }}</dd>
+        </dl>
+    </div>
+
+    <div class="card">
+        <h2>История этапов</h2>
+
+        <table>
+            {% for i in history %}
+                <tr>
+                    <td>{{ i.get_step_display }}</td>
+                    <td class="muted">{{ i.vhod|date:"d.m.Y" }}</td>
+                    <td class="num">{{ i.days }} дн.</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Расчёт стоимости по прайс-листу</h2>
+
+    <table>
+        <tr>
+            <th>Работа</th>
+            <th class="num">Кол-во</th>
+            <th class="num">Цена</th>
+            <th class="num">Сумма</th>
+            <th></th>
+        </tr>
+
+        {% for r in stroki %}
+            <tr>
+                <td>{{ r.prais.name }}</td>
+                <td class="num">{{ r.kol }} {{ r.prais.edin }}</td>
+                <td class="num">{{ r.price|floatformat:"0g" }}</td>
+                <td class="num">{{ r.calc_sum|floatformat:"0g" }}</td>
+                <td class="num">
+                    {% if rab and s.status == 'rab' %}
+                        <form method="post" action="{% url 'sudal' s.pk r.pk %}">
+                            {% csrf_token %}
+                            <button class="btn sm" type="submit">Удалить</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="5" class="muted">Работы не добавлены</td>
+            </tr>
+        {% endfor %}
+
+        <tr>
+            <th colspan="3" class="num">Итого</th>
+            <th class="num">{{ s.total|floatformat:"0g" }} руб.</th>
+            <th></th>
+        </tr>
+    </table>
+
+    {% if rab and s.status == 'rab' %}
+        <form method="post" action="{% url 'sdob' s.pk %}" class="filters" style="margin-top:12px">
+            {% csrf_token %}
+            <select name="prais">
+                {% for p in prais %}
+                    <option value="{{ p.pk }}">{{ p }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="kol" placeholder="Количество" size="10">
+            <button class="btn" type="submit">Добавить</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

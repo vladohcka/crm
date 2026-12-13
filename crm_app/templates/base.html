@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CRM{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header class="top">
+        <div class="top-in">
+            {% if user.is_authenticated %}
+                <nav>
+                    <a href="{% url 'glav' %}" {% if tab == 'g' %}class="active"{% endif %}>главная</a>
+                    <a href="{% url 'zlist' %}" {% if tab == 'z' %}class="active"{% endif %}>заявки</a>
+                    <a href="{% url 'klist' %}" {% if tab == 'k' %}class="active"{% endif %}>клиенты</a>
+                    <a href="{% url 'slist' %}" {% if tab == 's' %}class="active"{% endif %}>сделки</a>
+                    <a href="{% url 'plist' %}" {% if tab == 'p' %}class="active"{% endif %}>проекты</a>
+                    <a href="{% url 'ilist' %}" {% if tab == 'i' %}class="active"{% endif %}>источники</a>
+
+                    {% if D %}
+                        <a href="{% url 'dash' %}" {% if tab == 'd' %}class="active"{% endif %}>дашборд</a>
+                    {% endif %}
+                </nav>
+
+                <div class="user">
+                    <form method="post" action="{% url 'vyhod' %}">
+                        {% csrf_token %}
+                        <button class="btn sm" type="submit">выйти</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+            <ul class="messages">
+                {% for m in messages %}
+                    <li class="{{ m.tags }}">{{ m }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>Дашборд</h1>
+</div>
+
+<form class="dash-params" method="get" id="fm">
+    <div>
+        <label>Период</label>
+        <select name="per" id="per">
+            {% for k, n in kvs %}
+                <option value="{{ k }}" {% if per == k %}selected{% endif %}>
+                    {{ n }}
+                </option>
+            {% endfor %}
+
+            <option value="svoi" {% if per == "svoi" %}selected{% endif %}>
+                Свой период
+            </option>
+        </select>
+    </div>
+
+    <div id="svoi" {% if per != "svoi" %}hidden{% endif %}>
+        <label>С — по</label>
+        <input type="date" name="d1" value="{{ d1|date:'Y-m-d' }}">
+        <input type="date" name="d2" value="{{ d2|date:'Y-m-d' }}">
+    </div>
+
+    <div>
+        <label>Источник</label>
+        <select name="ist" id="ist">
+            <option value="">Все</option>
+
+            {% for i in isto %}
+                <option value="{{ i.pk }}" {% if i.pk in ids %}selected{% endif %}>
+                    {{ i.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button class="btn primary" type="submit">Показать</button>
+</form>
+
+{% if not has_data %}
+
+    <div class="card empty">
+        За выбранный период данных нет.
+    </div>
+
+{% else %}
+
+    <div class="kpis">
+        <div class="kpi">
+            <div class="l">Заявок за период</div>
+            <div class="v">{{ z }}</div>
+        </div>
+
+        <div class="kpi">
+            <div class="l">Заключённых сделок</div>
+            <div class="v">{{ d }}</div>
+        </div>
+
+        <div class="kpi">
+            <div class="l">Конверсия</div>
+            <div class="v">{{ kt }}</div>
+        </div>
+
+        <div class="kpi">
+            <div class="l">Средний чек</div>
+            <div class="v">{{ cht }}</div>
+        </div>
+    </div>
+
+    <div class="grid2">
+        <div class="card zel">
+            <h2>Конверсия по источникам, %</h2>
+
+            <div class="hbar">
+                {% for r in kbar %}
+                    <div>{{ r.name }}</div>
+
+                    <div class="track">
+                        <div class="barbox">
+                            <div class="bar" style="width:{{ r.wk }}%"></div>
+                        </div>
+
+                        <span class="val">{{ r.kt }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="card">
+            <h2>Средний чек по источникам, тыс. руб.</h2>
+
+            <div class="hbar">
+                {% for r in cbar %}
+                    <div>{{ r.name }}</div>
+
+                    <div class="track">
+                        <div class="barbox">
+                            <div class="bar" style="width:{{ r.wc }}%"></div>
+                        </div>
+
+                        <span class="val">{{ r.chk }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid2">
+        <div class="card">
+            <h2>Динамика по месяцам</h2>
+
+            <div class="legend">
+                <span class="l"><i></i>Заявки</span>
+                <span class="d"><i></i>Сделки</span>
+            </div>
+
+            <div class="vbars">
+                {% for m in mes %}
+                    <div class="vgroup">
+                        <div class="vpair">
+                            <div class="vcol l">
+                                {{ m.z }}
+                                <i style="height:{{ m.hz }}px"></i>
+                            </div>
+
+                            <div class="vcol d">
+                                {{ m.d }}
+                                <i style="height:{{ m.hd }}px"></i>
+                            </div>
+                        </div>
+
+                        <div class="lbl">{{ m.name }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card ser">
+            <h2>Воронка продаж, число сделок</h2>
+
+            <div class="hbar">
+                {% for v in voron %}
+                    <div>{{ v.name }}</div>
+
+                    <div class="track">
+                        <div class="barbox">
+                            <div class="bar" style="width:{{ v.w }}%"></div>
+                        </div>
+
+                        <span class="val">{{ v.n }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Проекты</h2>
+
+        <div class="kpis small">
+            <div class="kpi">
+                <div class="l">Активных проектов</div>
+                <div class="v">{{ proek.active }}</div>
+            </div>
+
+            <div class="kpi">
+                <div class="l">Завершённых проектов</div>
+                <div class="v">{{ proek.done }}</div>
+            </div>
+
+            <div class="kpi">
+                <div class="l">Проектов в срок</div>
+                <div class="v">{{ proek.srok }}</div>
+            </div>
+
+            <div class="kpi">
+                <div class="l">Общая сумма, руб.</div>
+                <div class="v">{{ proek.sum }}</div>
+            </div>
+
+            <div class="kpi">
+                <div class="l">Средняя стоимость, руб.</div>
+                <div class="v">{{ proek.sred }}</div>
+            </div>
+
+            <div class="kpi">
+                <div class="l">С перерасходом бюджета</div>
+                <div class="v">{{ proek.perer }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Сводка по источникам</h2>
+
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Источник</th>
+                    <th class="num">Заявок Z</th>
+                    <th class="num">Договоров D</th>
+                    <th class="num">Конверсия K</th>
+                    <th class="num">Сумма S, руб.</th>
+                    <th class="num">Ср. чек C, руб.</th>
+                </tr>
+
+                {% for r in ist %}
+                    <tr>
+                        <td>{{ r.name }}</td>
+                        <td class="num">{{ r.z }}</td>
+                        <td class="num">{{ r.d }}</td>
+                        <td class="num">{{ r.kt }}</td>
+                        <td class="num">{{ r.s }}</td>
+                        <td class="num">{{ r.cht }}</td>
+                    </tr>
+                {% endfor %}
+
+                <tr>
+                    <th>Итого</th>
+                    <th class="num">{{ z }}</th>
+                    <th class="num">{{ d }}</th>
+                    <th class="num">{{ kt }}</th>
+                    <th class="num">{{ total }}</th>
+                    <th class="num">{{ ichk }}</th>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+{% endif %}
+
+<script>
+    //если выбрали свой период — показываем даты, иначе сразу обновляем страницу
+    var per = document.getElementById("per");
+    var svoi = document.getElementById("svoi");
+
+    per.onchange = function () {
+        svoi.hidden = per.value !== "svoi";
+
+        if (per.value !== "svoi") {
+            document.getElementById("fm").submit();
+        }
+    };
+
+    document.getElementById("ist").onchange = function () {
+        document.getElementById("fm").submit();
+    };
+</script>
+
+{% endblock %}

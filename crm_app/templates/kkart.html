@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ client.fio }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>
+        {{ client.fio }}
+        <span class="badge b-{{ client.status }}">{{ client.get_status_display }}</span>
+    </h1>
+
+    {% if rab %}
+        <a class="btn" href="{% url 'kizm' client.pk %}">Изменить</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <dl class="kv">
+        <dt>Тип</dt>
+        <dd>{{ client.get_type_display }}</dd>
+
+        <dt>Телефон</dt>
+        <dd>{{ client.phone|default:"-" }}</dd>
+
+        <dt>Мессенджер</dt>
+        <dd>{{ client.mess|default:"-" }}</dd>
+
+        <dt>Почта</dt>
+        <dd>{{ client.email|default:"-" }}</dd>
+
+        <dt>Бюджет</dt>
+        <dd>
+            {% if client.bud %}
+                {{ client.bud|floatformat:"0g" }} руб.
+            {% else %}
+                -
+            {% endif %}
+        </dd>
+
+        <dt>Источник</dt>
+        <dd>{{ client.ist|default:"-" }}</dd>
+
+        <dt>Комментарий</dt>
+        <dd>{{ client.comment|default:"-" }}</dd>
+    </dl>
+</div>
+
+<div class="row">
+    <div class="card">
+        <h2>История обращений</h2>
+
+        {% for z in zay %}
+            <p>
+                <a href="{% url 'zkart' z.pk %}">Заявка №{{ z.pk }}</a>,
+                {{ z.date|date:"d.m.Y" }},
+                {{ z.ist }}{% if z.povt %}
+                    <span class="badge warn">повторная</span>
+                {% endif %}
+            </p>
+        {% empty %}
+            <p class="muted">Нет</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Сделки</h2>
+
+        {% for s in sdel %}
+            <p>
+                <a href="{% url 'skart' s.pk %}">Сделка №{{ s.pk }}</a>,
+                {{ s.get_step_display }}
+                <span class="badge b-{{ s.status }}">{{ s.get_status_display }}</span>
+            </p>
+        {% empty %}
+            <p class="muted">Нет</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Проекты</h2>
+
+        {% for p in projects %}
+            <p>
+                <a href="{% url 'pkart' p.pk %}">{{ p.name }}</a>
+                <span class="badge b-{{ p.status }}">{{ p.get_status_display }}</span>
+            </p>
+        {% empty %}
+            <p class="muted">Нет</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

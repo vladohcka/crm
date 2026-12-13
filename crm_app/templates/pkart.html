@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>
+        {{ project.name }}
+        <span class="badge b-{{ project.status }}">{{ project.get_status_display }}</span>
+    </h1>
+
+    {% if rab %}
+        <a class="btn" href="{% url 'pizm' project.pk %}">Изменить</a>
+    {% endif %}
+</div>
+
+{% if project.otkl %}
+    <ul class="messages">
+        <li class="warning">
+            Отклонение:
+            {% if project.opozd %}нарушены сроки. {% endif %}
+            {% if project.perer %}перерасход бюджета на {{ project.lishn|floatformat:"0g" }} руб.{% endif %}
+        </li>
+    </ul>
+{% endif %}
+
+<div class="row">
+    <div class="card">
+        <dl class="kv">
+            <dt>Клиент</dt>
+            <dd>
+                <a href="{% url 'kkart' project.client.pk %}">{{ project.client }}</a>
+            </dd>
+
+            <dt>Договор</dt>
+            <dd>
+                <a href="{% url 'skart' project.sdel.pk %}">Сделка №{{ project.sdel.pk }}</a>,
+                № {{ project.sdel.ndog }}
+            </dd>
+
+            <dt>Менеджер</dt>
+            <dd>{{ project.manager.get_full_name|default:project.manager.username }}</dd>
+
+            <dt>Сроки (план)</dt>
+            <dd>{{ project.start_date|date:"d.m.Y" }} - {{ project.end_date|date:"d.m.Y" }}</dd>
+
+            <dt>Окончание (факт)</dt>
+            <dd>{{ project.fakt|date:"d.m.Y"|default:"-" }}</dd>
+
+            <dt>Бюджет</dt>
+            <dd>{{ project.bud|floatformat:"0g" }} руб.</dd>
+
+            <dt>Расходы</dt>
+            <dd>{{ project.rash|floatformat:"0g" }} руб.</dd>
+
+            <dt>Прогресс</dt>
+            <dd>
+                <div class="progress">
+                    <i style="width:{{ project.progr }}%"></i>
+                </div>
+                {{ project.progr }}%
+            </dd>
+        </dl>
+    </div>
+
+    <div class="card">
+        <h2>Задачи</h2>
+
+        <table>
+            {% for t in tasks %}
+                <tr>
+                    <td style="width:110px">
+                        {% if rab %}
+                            <form method="post" action="{% url 'pgot' project.pk t.pk %}">
+                                {% csrf_token %}
+                                <button class="btn sm" type="submit">
+                                    {% if t.done %}Готово{% else %}Не готово{% endif %}
+                                </button>
+                            </form>
+                        {% else %}
+                            {% if t.done %}Готово{% else %}Не готово{% endif %}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if t.done %}
+                            <s class="muted">{{ t.name }}</s>
+                        {% else %}
+                            {{ t.name }}
+                        {% endif %}
+                        <br>
+                        <span class="muted">{{ t.otv }}</span>
+                    </td>
+
+                    <td class="num">
+                        {% if t.prosr %}
+                            <b>{{ t.srok|date:"d.m.Y" }}</b>
+                        {% else %}
+                            {{ t.srok|date:"d.m.Y" }}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td class="muted">Задач нет</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        {% if rab %}
+            <form method="post" action="{% url 'pzad' project.pk %}" class="filters" style="margin-top:12px">
+                {% csrf_token %}
+                <input type="text" name="name" placeholder="Задача">
+                <input type="text" name="otv" placeholder="Ответственный">
+                <input type="date" name="srok">
+                <button class="btn" type="submit">Добавить</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

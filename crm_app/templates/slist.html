@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Сделки{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>Сделки</h1>
+</div>
+
+<form class="filters card" method="get">
+    <select name="step">
+        <option value="">Все этапы</option>
+
+        {% for k, n in steps %}
+            <option value="{{ k }}" {% if filters.step == k %}selected{% endif %}>
+                {{ n }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="status">
+        <option value="">Все статусы</option>
+
+        {% for k, n in statuses %}
+            <option value="{{ k }}" {% if filters.status == k %}selected{% endif %}>
+                {{ n }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="ist">
+        <option value="">Все источники</option>
+
+        {% for i in isto %}
+            <option value="{{ i.pk }}" {% if filters.ist == i.pk|stringformat:"s" %}selected{% endif %}>
+                {{ i.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button class="btn" type="submit">Найти</button>
+</form>
+
+<div class="table-wrap">
+    <table>
+        <tr>
+            <th>№</th>
+            <th>Клиент</th>
+            <th>Источник</th>
+            <th>Этап</th>
+            <th class="num">Стоимость</th>
+            <th>Статус</th>
+        </tr>
+
+        {% for s in items %}
+            <tr>
+                <td>
+                    <a href="{% url 'skart' s.pk %}">{{ s.pk }}</a>
+                </td>
+                <td>{{ s.client }}</td>
+                <td>{{ s.ist }}</td>
+                <td>{{ s.get_step_display }}</td>
+                <td class="num">{{ s.total|floatformat:"0g" }}</td>
+                <td>
+                    <span class="badge b-{{ s.status }}">{{ s.get_status_display }}</span>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6" class="empty">Сделок нет</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
